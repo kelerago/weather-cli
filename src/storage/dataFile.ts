@@ -3,8 +3,8 @@ import { DATA_FILE } from "../utils/constants.ts";
 import { parseCities, parseDefaultCityId } from "./citiesStorage.ts";
 import { DEFAULT_UNIT, parseUnit } from "./settingsStorage.ts";
 
-export async function readData(): Promise<AppData> {
-  const file = Bun.file(DATA_FILE);
+export async function readData(path: string = DATA_FILE): Promise<AppData> {
+  const file = Bun.file(path);
   if (!(await file.exists())) return emptyData();
   try {
     return parseData((await file.json()) as unknown);
@@ -13,9 +13,9 @@ export async function readData(): Promise<AppData> {
   }
 }
 
-export async function saveData(data: AppData): Promise<void> {
+export async function saveData(data: AppData, path: string = DATA_FILE): Promise<void> {
   try {
-    await Bun.write(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
+    await Bun.write(path, `${JSON.stringify(data, null, 2)}\n`);
   } catch {
     throw new Error("No se pudo guardar data.json.");
   }

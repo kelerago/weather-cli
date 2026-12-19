@@ -2,10 +2,14 @@ import { deleteCity } from "../storage/citiesStorage.ts";
 import { saveData } from "../storage/dataFile.ts";
 import { selectCity } from "../presentation/input.ts";
 import { showError, showInfo } from "../presentation/output.ts";
+import { DATA_FILE } from "../utils/constants.ts";
 import { describeCity } from "../utils/format.ts";
 import type { AppData } from "../types/AppData.ts";
 
-export async function removeCity(data: AppData): Promise<void> {
+export async function removeCity(
+  data: AppData,
+  filePath: string = DATA_FILE,
+): Promise<void> {
   if (data.cities.length === 0) {
     showError("No hay ciudades guardadas.");
     return;
@@ -17,5 +21,5 @@ export async function removeCity(data: AppData): Promise<void> {
   showInfo(
     `Ciudad eliminada: ${describeCity(selected)}${wasDefault ? " (ya no hay ciudad por defecto)" : ""}.`,
   );
-  await saveData(data);
+  await saveData(data, filePath);
 }

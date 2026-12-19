@@ -7,7 +7,8 @@ CLI de clima interactiva en TypeScript sobre Bun.js, con las APIs de Open-Meteo 
 - Ejecutar: `bun src/index.ts` (no hay script `dev`).
 - Typecheck: `bun run typecheck` (usa `bun check`, no `tsc`).
 - Build: `bun run build` → genera el ejecutable `weather` (~105 MB) en la raíz.
-- No hay pruebas, lint ni formateador.
+- Tests: `bun test` (o `bun run test`); viven en `tests/` espejando `src/`. Todo simulado y sin red, salvo `tests/api/openMeteo.live.test.ts` (prueba real que se omite sin conexión). Las acciones guardan en el `data.json` del cwd, así que sus pruebas usan rutas temporales: `readData`, `saveData` y las acciones que guardan aceptan una ruta opcional. No ejecutar `bun test --concurrent`: las pruebas usan espías globales (`fetch`, `prompt`, `console`).
+- No hay lint ni formateador.
 
 ## Notas
 - Código en `src/` por capas: `actions/` (una acción por opción del menú), `presentation/` (menú, entrada y salida), `storage/` (persistencia de `data.json`), `api/` (Open-Meteo), `types/` y `utils/`; `index.ts` carga el estado, declara `menuOptions` y ejecuta el bucle. Añadir una opción de menú = crear un archivo en `actions/` y una entrada en `menuOptions`.
