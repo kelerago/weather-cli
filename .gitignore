@@ -5,6 +5,10 @@ node_modules
 out
 dist
 *.tgz
+/weather
+
+# app data (data.json en el directorio actual)
+data.json
 
 # code coverage
 coverage

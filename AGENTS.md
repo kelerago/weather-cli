@@ -4,12 +4,15 @@
 CLI de clima interactiva en TypeScript sobre Bun.js, con las APIs de Open-Meteo (geocoding y forecast, sin clave de API). Los requisitos del producto (menú, opciones, aspecto) están en `README.md`. El objetivo final es un binario ejecutable.
 
 ## Comandos
-- Ejecutar: `bun index.ts` (no hay script `dev`).
+- Ejecutar: `bun src/index.ts` (no hay script `dev`).
 - Typecheck: `bun run typecheck` (usa `bun check`, no `tsc`).
-- No hay pruebas, lint, formateador ni script de build.
+- Build: `bun run build` → genera el ejecutable `weather` (~105 MB) en la raíz.
+- No hay pruebas, lint ni formateador.
 
 ## Notas
-- `index.ts` es el punto de entrada y el único archivo fuente (`"module"` en `package.json`).
+- Código en `src/`: `index.ts` (punto de entrada y menú), `api.ts` (Open-Meteo), `storage.ts` (persistencia), `ui.ts` (salida y entrada por consola).
+- Los datos se guardan en `data.json` del directorio desde el que se lanza la app (no junto al código); está en `.gitignore`.
 - El tsconfig es más estricto que lo habitual: `verbatimModuleSyntax` (los tipos se importan con `import type`) y `noUncheckedIndexedAccess` (el acceso por índice devuelve `T | undefined`).
 - `"types": ["bun"]` en tsconfig: los tipos de Bun son globales, no hace falta `@types/node`.
-- El menú de ejemplo del README está en español: los textos que ve el usuario van en español.
+- Colores con `styleText` de `node:util`, no con `Bun.color` (en Bun 1.4.5 solo convierte colores): cian menú, amarillo temperatura, verde éxito, rojo errores; se desactivan sin TTY o con `NO_COLOR` (probar con `FORCE_COLOR=1`).
+- El menú de ejemplo del README está en español: los textos que ve el usuario van en español, sin emojis.
