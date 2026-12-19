@@ -42,6 +42,7 @@ Esta es la apariencia que deseamos crear
   4. Eliminar ciudad
   5. Establecer ciudad default
   6. Pronóstico de 7 días
+  7. Listar ciudades
   8. Ajustes (°C)
   9. Salir
 ════════════════════════════════════════

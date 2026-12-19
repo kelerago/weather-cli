@@ -10,7 +10,8 @@ CLI de clima interactiva en TypeScript sobre Bun.js, con las APIs de Open-Meteo 
 - No hay pruebas, lint ni formateador.
 
 ## Notas
-- Código en `src/`: `index.ts` (punto de entrada y menú), `api.ts` (Open-Meteo), `storage.ts` (persistencia), `ui.ts` (salida y entrada por consola).
+- Código en `src/` por capas: `actions/` (una acción por opción del menú), `presentation/` (menú, entrada y salida), `storage/` (persistencia de `data.json`), `api/` (Open-Meteo), `types/` y `utils/`; `index.ts` carga el estado, declara `menuOptions` y ejecuta el bucle. Añadir una opción de menú = crear un archivo en `actions/` y una entrada en `menuOptions`.
+- Las acciones lanzan `Error` con mensajes en español; el bucle de `index.ts` los captura y los muestra en rojo. La presentación no importa acciones.
 - Los datos se guardan en `data.json` del directorio desde el que se lanza la app (no junto al código); está en `.gitignore`.
 - El tsconfig es más estricto que lo habitual: `verbatimModuleSyntax` (los tipos se importan con `import type`) y `noUncheckedIndexedAccess` (el acceso por índice devuelve `T | undefined`).
 - `"types": ["bun"]` en tsconfig: los tipos de Bun son globales, no hace falta `@types/node`.

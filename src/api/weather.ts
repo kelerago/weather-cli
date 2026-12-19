@@ -1,54 +1,8 @@
-import type { City, Unit } from "./storage.ts";
-
-export interface GeoResult {
-  id: number;
-  name: string;
-  admin1?: string;
-  country: string;
-  latitude: number;
-  longitude: number;
-}
-
-export interface Weather {
-  temperature: number;
-  apparentTemperature: number;
-  humidity: number;
-  windSpeed: number;
-  code: number;
-  tempUnit: string;
-  humidityUnit: string;
-  windUnit: string;
-}
-
-export interface ForecastDay {
-  date: string;
-  code: number;
-  maxTemperature: number;
-  minTemperature: number;
-  precipitationProbability: number;
-  maxWindSpeed: number;
-}
-
-export interface DailyForecast {
-  days: ForecastDay[];
-  tempUnit: string;
-  windUnit: string;
-}
-
-const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
-const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
-const TIMEOUT_MS = 10_000;
-const UNEXPECTED_RESPONSE = "Open-Meteo devolvió una respuesta inesperada.";
-
-export async function searchCities(query: string): Promise<GeoResult[]> {
-  const params = new URLSearchParams({
-    name: query,
-    count: "5",
-    language: "es",
-    format: "json",
-  });
-  return parseGeocoding(await fetchJson(`${GEOCODING_URL}?${params.toString()}`));
-}
+import type { Unit } from "../types/AppData.ts";
+import type { City } from "../types/City.ts";
+import type { DailyForecast, ForecastDay, Weather } from "../types/Weather.ts";
+import { FORECAST_DAYS, FORECAST_URL, UNEXPECTED_RESPONSE } from "../utils/constants.ts";
+import { fetchJson } from "./http.ts";
 
 export async function getWeather(city: City, unit: Unit): Promise<Weather> {
   const params = forecastParams(city, unit);
@@ -65,7 +19,7 @@ export async function getDailyForecast(city: City, unit: Unit): Promise<DailyFor
     "daily",
     "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max",
   );
-  params.set("forecast_days", "7");
+  params.set("forecast_days", String(FORECAST_DAYS));
   return parseDailyForecast(await fetchJson(`${FORECAST_URL}?${params.toString()}`), unit);
 }
 
@@ -77,41 +31,6 @@ function forecastParams(city: City, unit: Unit): URLSearchParams {
   });
   if (unit === "fahrenheit") params.set("temperature_unit", "fahrenheit");
   return params;
-}
-
-async function fetchJson(url: string): Promise<unknown> {
-  let response: Response;
-  try {
-    response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  } catch (error) {
-    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-      throw new Error("La consulta a Open-Meteo tardó demasiado. Inténtalo de nuevo.");
-    }
-    throw new Error("No se pudo conectar con Open-Meteo. Inténtalo de nuevo.");
-  }
-  if (!response.ok) {
-    throw new Error(`Open-Meteo respondió con error (HTTP ${response.status}).`);
-  }
-  return (await response.json()) as unknown;
-}
-
-function parseGeocoding(raw: unknown): GeoResult[] {
-  if (typeof raw !== "object" || raw === null) return [];
-  const results = (raw as Record<string, unknown>)["results"];
-  if (!Array.isArray(results)) return [];
-  return results.filter(isGeoResult);
-}
-
-function isGeoResult(value: unknown): value is GeoResult {
-  if (typeof value !== "object" || value === null) return false;
-  const item = value as Record<string, unknown>;
-  return (
-    typeof item["id"] === "number" &&
-    typeof item["name"] === "string" &&
-    typeof item["country"] === "string" &&
-    typeof item["latitude"] === "number" &&
-    typeof item["longitude"] === "number"
-  );
 }
 
 function parseForecast(raw: unknown, unit: Unit): Weather {
