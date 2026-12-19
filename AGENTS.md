@@ -16,7 +16,7 @@ CLI de clima interactiva en TypeScript sobre Bun.js, con las APIs de Open-Meteo 
 ## Notas
 - Código en `src/` por capas: `actions/` (una acción por opción del menú), `presentation/` (menú, entrada y salida), `storage/` (persistencia de `data.json`), `api/` (Open-Meteo), `types/` y `utils/`; `index.ts` carga el estado, declara `menuOptions` y ejecuta el bucle. Añadir una opción de menú = crear un archivo en `actions/` y una entrada en `menuOptions`.
 - Las acciones lanzan `Error` con mensajes en español; el bucle de `index.ts` los captura y los muestra en rojo. La presentación no importa acciones.
-- Los datos se guardan en `data.json` del directorio desde el que se lanza la app (no junto al código); está en `.gitignore`.
+- Los datos se guardan en `data.json` del directorio desde el que se lanza la app (no junto al código). Solo el `data.json` de la raíz está ignorado (regla anclada `/data.json` en `.gitignore`); `tests/fixtures/data.json` es un fixture versionado y no debe ignorarse.
 - El tsconfig es más estricto que lo habitual: `verbatimModuleSyntax` (los tipos se importan con `import type`) y `noUncheckedIndexedAccess` (el acceso por índice devuelve `T | undefined`).
 - `"types": ["bun"]` en tsconfig: los tipos de Bun son globales, no hace falta `@types/node`.
 - Colores con `styleText` de `node:util`, no con `Bun.color` (en Bun 1.4.5 solo convierte colores): cian menú, amarillo temperatura, verde éxito, rojo errores; se desactivan sin TTY o con `NO_COLOR` (probar con `FORCE_COLOR=1`).

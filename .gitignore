@@ -7,8 +7,8 @@ dist
 *.tgz
 /weather
 
-# app data (data.json en el directorio actual)
-data.json
+# datos de la app en la raíz del repo (tests/fixtures/data.json es un fixture versionado)
+/data.json
 
 # code coverage
 coverage

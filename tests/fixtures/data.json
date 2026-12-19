@@ -1,0 +1,22 @@
+{
+  "cities": [
+    {
+      "id": 6094817,
+      "name": "Ottawa",
+      "admin1": "Ontario",
+      "country": "Canadá",
+      "latitude": 45.41117,
+      "longitude": -75.69812
+    },
+    {
+      "id": 2509954,
+      "name": "Valencia",
+      "admin1": "Comunidad Valenciana",
+      "country": "España",
+      "latitude": 39.47391,
+      "longitude": -0.37966
+    }
+  ],
+  "defaultCityId": 6094817,
+  "unit": "celsius"
+}
