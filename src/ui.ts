@@ -1,8 +1,9 @@
 import { styleText } from "node:util";
-import type { Weather } from "./api.ts";
+import type { DailyForecast, Weather } from "./api.ts";
 import type { City, Unit } from "./storage.ts";
 
 const LINE_WIDTH = 40;
+const DESCRIPTION_WIDTH = 24;
 
 type Color = "cyan" | "yellow" | "green" | "red";
 
@@ -65,6 +66,7 @@ export function showMenu(cityCount: number, unit: Unit): void {
   console.log(styleText("cyan", "  3. Buscar y agregar ciudad"));
   console.log(styleText("cyan", "  4. Eliminar ciudad"));
   console.log(styleText("cyan", "  5. Establecer ciudad default"));
+  console.log(styleText("cyan", "  6. Pronóstico de 7 días"));
   console.log(styleText("cyan", `  8. Ajustes (${unit === "fahrenheit" ? "°F" : "°C"})`));
   console.log(styleText("cyan", "  9. Salir"));
   console.log(styleText("cyan", line));
@@ -103,6 +105,64 @@ function printRow(label: string, value: string, valueColor?: Color): void {
   const room = maxWidth - label.length;
   const text = value.length > room ? `${value.slice(0, room - 1)}…` : value.padEnd(room);
   console.log(`│ ${label}${valueColor ? styleText(valueColor, text) : text} │`);
+}
+
+export function showForecast(city: City, forecast: DailyForecast): void {
+  const headers = ["Día", "Estado", "Máx.", "Mín.", "Lluvia", "Viento"];
+  const rows = forecast.days.map((day) => [
+    formatDay(day.date),
+    describeWeather(day.code),
+    `${Math.round(day.maxTemperature)} ${forecast.tempUnit}`,
+    `${Math.round(day.minTemperature)} ${forecast.tempUnit}`,
+    `${day.precipitationProbability} %`,
+    `${Math.round(day.maxWindSpeed)} ${forecast.windUnit}`,
+  ]);
+  const widths = headers.map((header, column) => {
+    const longest = Math.max(header.length, ...rows.map((row) => row[column]?.length ?? 0));
+    return column === 1 ? Math.min(longest, DESCRIPTION_WIDTH) : longest;
+  });
+  const border = widths.map((width) => "─".repeat(width + 2));
+  console.log(`┌${border.join("┬")}┐`);
+  printSpan(`Pronóstico de 7 días: ${describeCity(city)}`, widths);
+  console.log(`├${border.join("┼")}┤`);
+  printTableRow(headers, widths);
+  console.log(`├${border.join("┼")}┤`);
+  for (const row of rows) {
+    printTableRow(row, widths, [2, 3]);
+  }
+  console.log(`└${border.join("┴")}┘`);
+}
+
+function printTableRow(cells: string[], widths: number[], coloredColumns: number[] = []): void {
+  const content = cells
+    .map((cell, index) => {
+      const width = widths[index] ?? 0;
+      const text = cell.length > width ? `${cell.slice(0, width - 1)}…` : cell;
+      const padded = text.padEnd(width);
+      return coloredColumns.includes(index) ? styleText("yellow", padded) : padded;
+    })
+    .join(" │ ");
+  console.log(`│ ${content} │`);
+}
+
+function printSpan(text: string, widths: number[]): void {
+  const inner = widths.reduce((sum, width) => sum + width, 0) + (widths.length - 1) * 3;
+  const trimmed = text.length > inner ? `${text.slice(0, inner - 1)}…` : text;
+  console.log(`│ ${trimmed.padEnd(inner)} │`);
+}
+
+const dayFormatter = new Intl.DateTimeFormat("es", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+function formatDay(date: string): string {
+  const time = new Date(`${date}T12:00:00Z`).getTime();
+  if (Number.isNaN(time)) return date;
+  const formatted = dayFormatter.format(new Date(time));
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
 function describeWeather(code: number): string {

@@ -1,10 +1,11 @@
-import { getWeather, searchCities, type GeoResult } from "./api.ts";
+import { getDailyForecast, getWeather, searchCities, type GeoResult } from "./api.ts";
 import { loadData, saveData, type AppData, type City, type Unit } from "./storage.ts";
 import {
   ask,
   describeCity,
   selectCity,
   showError,
+  showForecast,
   showInfo,
   showMenu,
   showWeather,
@@ -46,6 +47,9 @@ async function handleOption(option: string, data: AppData): Promise<void> {
     case "5":
       await setDefaultCity(data);
       break;
+    case "6":
+      await showWeeklyForecast(data);
+      break;
     case "8":
       await changeUnit(data);
       break;
@@ -77,6 +81,22 @@ async function showCityWeather(city: City, unit: Unit): Promise<void> {
   try {
     const weather = await getWeather(city, unit);
     showWeather(city, weather);
+  } catch (error) {
+    showError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+async function showWeeklyForecast(data: AppData): Promise<void> {
+  if (data.cities.length === 0) {
+    showError("No hay ciudades guardadas.");
+    return;
+  }
+  const selected =
+    data.cities.length === 1 ? data.cities[0] : selectCity(data.cities, "Pronóstico de 7 días:");
+  if (!selected) return;
+  try {
+    const forecast = await getDailyForecast(selected, data.unit);
+    showForecast(selected, forecast);
   } catch (error) {
     showError(error instanceof Error ? error.message : String(error));
   }
